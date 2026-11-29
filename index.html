@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uçuş Planlama</title>
+<meta name="theme-color" content="#16264A">
+<style>
+:root{--navy:#16264A;--navy2:#22365F;--acc:#2D67AE;--line:#E3E7EE;--soft:#F4F6F9;--ink:#111;--bg:#EEF1F5}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Arial,Helvetica,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:4px;padding:7px 12px;cursor:pointer;font-weight:700}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.6;cursor:default}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(20,33,61,.12);padding:28px 26px;width:100%;max-width:340px;text-align:center}
+.logo{width:48px;height:48px;border-radius:12px;background:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.lbox h1{margin:0;font-size:18px;letter-spacing:3px}
+.lbox p{margin:4px 0 18px}
+.f{text-align:left;margin-bottom:12px}
+.f label{display:block;font-weight:700;font-size:12px;margin-bottom:4px}
+.f input,.f select{width:100%;height:34px;border:1px solid #C9D1DC;border-radius:4px;padding:0 10px;background:#fff}
+.f input:focus,.f select:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc)}
+.err{color:#B42318;font-size:12px;min-height:16px;margin:4px 0 8px}
+#app{display:none;min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:200px;background:var(--navy);color:#fff;padding:12px 0;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:8px;padding:0 14px 14px;font-weight:900;letter-spacing:2px;font-size:13px;line-height:1.1}
+.nav a{display:block;padding:8px 16px;color:#fff;text-decoration:none;font-size:13px}
+.nav a.on{background:var(--acc);font-weight:700}
+.nav a.off{opacity:.55;cursor:default}
+.side .me{margin-top:auto;padding:10px 16px;font-size:12px;border-top:1px solid rgba(255,255,255,.15)}
+.side .me button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0;margin-top:4px}
+.top{margin-left:200px;height:44px;background:#0F1B36;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700}
+main{margin-left:200px;padding:14px 16px}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar h2{margin:0 auto 0 0;font-size:15px;letter-spacing:.5px;text-transform:uppercase}
+.bar input[type=month]{height:32px;border:1px solid var(--line);border-radius:4px;padding:0 8px;background:#fff}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.k{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.k b{display:block;font-size:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+th{background:var(--soft);font-size:11px;letter-spacing:.3px;text-transform:uppercase;position:sticky;top:0}
+td.r,th.r{text-align:right}
+tr.day td{background:#F8FAFC;font-weight:700}
+.tag{display:inline-block;border-radius:3px;padding:0 6px;font-weight:700;font-size:11px;color:#fff}
+.UFN{background:#378ADD}.UGD{background:#D85A30}
+.empty{padding:30px;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(10,15,30,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.open{display:flex}
+.md{background:#fff;border-radius:8px;width:100%;max-width:560px;padding:16px 18px}
+.md h3{margin:0 0 12px;font-size:15px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+@media(max-width:760px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px}.nav{display:flex;overflow:auto}.side .me{margin:0 0 0 auto;border:0;padding:4px 8px}.top,main{margin-left:0}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<section id="login">
+  <form class="lbox" id="lf">
+    <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7h-4l-2 2H3l2-4-2-4h2l2 2h4L9 3h3z"/></svg></div>
+    <h1>UÇUŞ PLANLAMA</h1>
+    <p>Giriş yap</p>
+    <div class="f"><label for="u">Kullanıcı adı</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="f"><label for="p">Şifre</label><input id="p" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="lerr"></div>
+    <button class="btn" style="width:100%;height:36px" id="lb">Giriş</button>
+  </form>
+</section>
+
+<section id="app">
+  <aside class="side">
+    <div class="brand"><div class="logo" style="width:28px;height:28px;margin:0;border-radius:7px;background:#2D67AE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7h-4l-2 2H3l2-4-2-4h2l2 2h4L9 3h3z"/></svg></div>UÇUŞ<br>PLANLAMA</div>
+    <nav class="nav">
+      <a class="off">Ana sayfa</a><a class="off">Uçuş programı</a><a class="on">Uçuş kayıtları</a><a class="off">Ticari talepler</a><a class="off">Aylık özet</a><a class="off">Pilotlar</a>
+    </nav>
+    <div class="me"><span id="who"></span><br><button id="out">Çıkış yap</button></div>
+  </aside>
+  <div class="top"><span id="today"></span><span id="clock"></span></div>
+  <main>
+    <div class="bar"><h2>Uçuş kayıtları</h2><button class="btn ghost" id="prev" aria-label="Önceki ay">◀</button><input type="month" id="ay"><button class="btn ghost" id="next" aria-label="Sonraki ay">▶</button><button class="btn" id="add">+ Uçuş ekle</button></div>
+    <div class="kp" id="kp"></div>
+    <div class="card"><table><thead><tr><th>Tarih</th><th>Uçak</th><th>Sayfa</th><th>Görev</th><th>PIC</th><th>SP / PAX</th><th>Kalkış</th><th>İniş</th><th class="r">Off</th><th class="r">On</th><th class="r">Blok</th><th class="r">İniş say.</th></tr></thead><tbody id="tb"><tr><td colspan="12" class="empty">Yükleniyor…</td></tr></tbody></table></div>
+  </main>
+</section>
+
+<div class="ov" id="ov"><form class="md" id="ff">
+  <h3>Uçuş ekle</h3>
+  <div class="g4">
+    <div class="f"><label for="f_tarih">Tarih</label><input type="date" id="f_tarih" required></div>
+    <div class="f"><label for="f_tescil">Uçak</label><select id="f_tescil"><option>TC-UFN</option><option>TC-UGD</option></select></div>
+    <div class="f"><label for="f_gorev">Görev</label><select id="f_gorev"><option>C1</option><option>PIC</option><option>DIFF</option></select></div>
+    <div class="f"><label for="f_sayfa">Sayfa no</label><input id="f_sayfa"></div>
+  </div>
+  <div class="g2">
+    <div class="f"><label for="f_pic">PIC</label><input id="f_pic" required></div>
+    <div class="f"><label for="f_sp">SP / PAX</label><input id="f_sp"></div>
+  </div>
+  <div class="g4">
+    <div class="f"><label for="f_kalkis">Kalkış</label><input id="f_kalkis" value="ZZZZ"></div>
+    <div class="f"><label for="f_inis">İniş</label><input id="f_inis" value="ZZZZ"></div>
+    <div class="f"><label for="f_off">Off (UTC)</label><input type="time" id="f_off" required></div>
+    <div class="f"><label for="f_on">On (UTC)</label><input type="time" id="f_on" required></div>
+  </div>
+  <div class="g4"><div class="f"><label for="f_ldg">İniş sayısı</label><input type="number" id="f_ldg" value="1" min="1"></div></div>
+  <div class="err" id="ferr"></div>
+  <div class="act"><button type="button" class="btn ghost" id="fc">Vazgeç</button><button class="btn" id="fs">Kaydet</button></div>
+</form></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://rjlsxvawtppokntjhcif.supabase.co', SB_KEY='sb_publishable_-Pug4OLB-g4rEudq2rdPUg_w67fZFr4', DOMAIN='ucusplanlama.app';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>m==null?'':Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const t5=s=>s?String(s).slice(0,5):'';
+const userMail=u=>u.trim().toLowerCase().replace(/\s+/g,'')+'@'+DOMAIN;
+const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const addM=(ym,n)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7)};
+
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';$('#lb').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:userMail($('#u').value),password:$('#p').value});
+  $('#lb').disabled=false;
+  if(error){$('#lerr').textContent='Kullanıcı adı ya da şifre hatalı.';return}
+  $('#p').value='';start();};
+$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+let ym=ymNow();
+async function start(){
+  const {data}=await sb.auth.getSession(); if(!data.session) return;
+  const u=data.session.user;
+  const {data:me}=await sb.from('uyeler').select('ad').eq('id',u.id).maybeSingle();
+  $('#who').textContent=(me&&me.ad)||u.email.split('@')[0];
+  $('#login').style.display='none';$('#app').style.display='block';
+  $('#ay').value=ym; load();
+}
+async function load(){
+  $('#tb').innerHTML='<tr><td colspan="12" class="empty">Yükleniyor…</td></tr>';
+  const end=addM(ym,1)+'-01';
+  const {data,error}=await sb.from('ucuslar').select('*').gte('tarih',ym+'-01').lt('tarih',end).order('tarih',{ascending:false}).order('off_block',{ascending:true});
+  if(error){$('#tb').innerHTML='<tr><td colspan="12" class="empty">Veriler okunamadı. Hesabın üye olarak eklenmemiş olabilir.</td></tr>';$('#kp').innerHTML='';return}
+  const L=data||[], tot=L.reduce((s,x)=>s+(x.blok_dk||0),0), days=new Set(L.map(x=>x.tarih)).size;
+  const c=g=>L.filter(x=>x.gorev===g);
+  $('#kp').innerHTML=[['Toplam',hm(tot),L.length+' sorti · '+days+' gün'],['Eğitim · DIFF',hm(c('DIFF').reduce((s,x)=>s+x.blok_dk,0)),c('DIFF').length+' sorti'],['Genel hav. · PIC',hm(c('PIC').reduce((s,x)=>s+x.blok_dk,0)),c('PIC').length+' sorti'],['Ticari · C1',hm(c('C1').reduce((s,x)=>s+x.blok_dk,0)),c('C1').length+' sorti']]
+    .map(k=>'<div class="k">'+esc(k[0])+'<b>'+esc(k[1])+'</b>'+esc(k[2])+'</div>').join('');
+  if(!L.length){$('#tb').innerHTML='<tr><td colspan="12" class="empty">Kayıt yok.</td></tr>';return}
+  let h='',last='';
+  L.forEach(x=>{
+    if(x.tarih!==last){last=x.tarih;const d=new Date(x.tarih+'T12:00:00');h+='<tr class="day"><td colspan="12">'+esc(d.toLocaleDateString('tr-TR',{day:'2-digit',month:'long',weekday:'long'}))+'</td></tr>'}
+    const k=String(x.tescil).replace('TC-','');
+    h+='<tr><td>'+esc(x.tarih.split('-').reverse().join('.'))+'</td><td><span class="tag '+esc(k)+'">'+esc(k)+'</span></td><td>'+esc(x.sayfa_no||'')+'</td><td>'+esc(x.gorev)+'</td><td>'+esc(x.pic||'')+'</td><td>'+esc(x.sp_pax||'')+'</td><td>'+esc(x.kalkis)+'</td><td>'+esc(x.inis)+'</td><td class="r">'+esc(t5(x.off_block))+'</td><td class="r">'+esc(t5(x.on_block))+'</td><td class="r"><b>'+esc(hm(x.blok_dk))+'</b></td><td class="r">'+esc(x.inis_sayisi)+'</td></tr>';
+  });
+  $('#tb').innerHTML=h;
+}
+$('#prev').onclick=()=>{ym=addM(ym,-1);$('#ay').value=ym;load()};
+$('#next').onclick=()=>{ym=addM(ym,1);$('#ay').value=ym;load()};
+$('#ay').onchange=e=>{if(e.target.value){ym=e.target.value;load()}};
+
+const ov=$('#ov');
+$('#add').onclick=()=>{$('#ferr').textContent='';$('#f_tarih').value=new Date().toISOString().slice(0,10);ov.classList.add('open');$('#f_pic').focus()};
+$('#fc').onclick=()=>ov.classList.remove('open');
+$('#ff').onsubmit=async e=>{e.preventDefault();
+  const off=$('#f_off').value,on=$('#f_on').value; const toM=s=>{const [a,b]=s.split(':').map(Number);return a*60+b};
+  let dk=toM(on)-toM(off); if(dk<=0){$('#ferr').textContent='On saati Off saatinden sonra olmalı.';return}
+  const row={tarih:$('#f_tarih').value,tescil:$('#f_tescil').value,gorev:$('#f_gorev').value,sayfa_no:$('#f_sayfa').value||null,pic:$('#f_pic').value.trim(),sp_pax:$('#f_sp').value.trim()||null,kalkis:($('#f_kalkis').value||'ZZZZ').toUpperCase(),inis:($('#f_inis').value||'ZZZZ').toUpperCase(),off_block:off,on_block:on,blok_dk:dk,inis_sayisi:Math.max(1,parseInt($('#f_ldg').value,10)||1)};
+  $('#fs').disabled=true; const {error}=await sb.from('ucuslar').insert(row); $('#fs').disabled=false;
+  if(error){$('#ferr').textContent='Kaydedilemedi: '+error.message;return}
+  ov.classList.remove('open'); $('#ff').reset(); $('#f_kalkis').value='ZZZZ';$('#f_inis').value='ZZZZ';$('#f_ldg').value='1';
+  ym=row.tarih.slice(0,7);$('#ay').value=ym;load();
+};
+const tick=()=>{const d=new Date();$('#today').textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'});$('#clock').textContent=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'  ·  UTC '+d.toISOString().slice(11,16)};
+tick();setInterval(tick,30000);
+start();
+}
+</script>
+</body>
+</html>
